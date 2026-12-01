@@ -23,7 +23,7 @@ dotnet build -c Release -o ../dist; Remove-Item ../dist/*.pdb, ../dist/*.deps.js
 | ARCH009 | Lambda with `min_body_lines` (5) or more body lines: make it a named function | warning |
 | ARCH010 | Type named `*Manager`, `*Service`, `*Helper(s)`, `*Util(s)`, `*Facade`, `*Wrapper`, `*Controller`, `*Provider` (`banned_type_suffixes`) | error |
 | ARCH011 | In a `pure_folders` folder (`Core`): anything from `pure_forbidden_namespaces` (Godot), or wall time, ticks, `Stopwatch`, `Guid.NewGuid`, `Console` (`pure_forbidden_symbols`) | error |
-| ARCH012 | More than `max_parameters` (5) parameters (overrides and interface implementations exempt) | error |
+| ARCH012 | More than `max_parameters` (5) parameters, class and struct primary constructors included (overrides, interface implementations and record parameters exempt) | error |
 | ARCH013 | More than `max_variables` (8) local variables: locals, `foreach`/`catch`/`out`/pattern variables; a switch arm's pattern variables and nested local functions don't count | error |
 | ARCH014 | A `//` or `/* */` comment that doesn't start with a `comment_tags` tag (`WHY:`, `REF:`); any comment, doc comments included, holding a `comment_banned_markers` word (`TODO`, `FIXME`, `HACK`, `XXX`, `TEMP`) | error |
 | ARCH015 | `#if`/`#elif` whose condition holds a literal (`#if false`, `#elif true`, `#if false \|\| X`) | error |

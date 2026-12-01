@@ -20,6 +20,8 @@ public sealed class SignatureRulesAnalyzer : DiagnosticAnalyzer
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
         context.RegisterSyntaxNodeAction(AnalyzeFunction, FunctionShapes.Kinds);
+        context.RegisterSyntaxNodeAction(
+            AnalyzePrimaryConstructor, SyntaxKind.ClassDeclaration, SyntaxKind.StructDeclaration);
     }
 
     private static void AnalyzeFunction(SyntaxNodeAnalysisContext context)
@@ -47,6 +49,26 @@ public sealed class SignatureRulesAnalyzer : DiagnosticAnalyzer
         {
             context.ReportDiagnostic(Diagnostic.Create(
                 Descriptors.TooManyVariables, info.Location, info.Name, variables, config.MaxVariables));
+        }
+    }
+
+    /// <summary>
+    /// A class or struct primary constructor is a constructor and takes the same limit. A record's parameters are its
+    /// data shape, the record the limit asks for, so records are not counted.
+    /// </summary>
+    private static void AnalyzePrimaryConstructor(SyntaxNodeAnalysisContext context)
+    {
+        var type = (TypeDeclarationSyntax)context.Node;
+        var parameters = type.ParameterList?.Parameters.Count ?? 0;
+        var config = ArchConfig.Read(context.Options, type.SyntaxTree);
+        if (parameters > config.MaxParameters)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(
+                Descriptors.TooManyParameters,
+                type.Identifier.GetLocation(),
+                type.Identifier.ValueText,
+                parameters,
+                config.MaxParameters));
         }
     }
 
