@@ -5,7 +5,9 @@
 # check.ps1 runs it on its own project with -Brief (a few report lines) and -PassThru (to fail -Strict on main).
 # Windows PowerShell 5.1 compatible: the git hooks run powershell.exe.
 param([string[]]$Project, [switch]$Brief, [switch]$PassThru, [string]$Out)
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'   # a report: a missing source repo or HEAD is information, not a failure
+# Inside a git hook, git exports GIT_DIR and friends, which would point every git -C call at the hooked repo.
+foreach ($v in 'GIT_DIR', 'GIT_INDEX_FILE', 'GIT_WORK_TREE', 'GIT_PREFIX') { Remove-Item "Env:$v" -ErrorAction SilentlyContinue }
 $here = Split-Path $PSScriptRoot -Parent
 $marker = '# ==== project:'
 $baselineMarker = '# ---- baseline:'
