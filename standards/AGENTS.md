@@ -175,13 +175,14 @@ The user installs new Godot and .NET versions by hand; the agent brings the code
 
 ## 14. C# and Godot specifics
 
-- .NET 10, `Godot.NET.Sdk` 4.7, nullable disabled, file-scoped namespaces, records for data, `ImplicitUsings` on in
-  tests.
+- .NET 10, `Godot.NET.Sdk` 4.7, nullable disabled, file-scoped namespaces, records for data.
 - Godot script classes (`partial`, deriving a Godot type) need a public parameterless constructor besides any
   constructor taking dependencies. A script's file name must match its class.
 - C# classes aren't Godot class names: find nodes with `FindChildren("*", "", true, false).OfType<T>()`.
 - No LINQ or allocations in per-frame code (`_Process`, `_PhysicsProcess`, `_Input`); fine elsewhere.
 - Build a screen either in code from art or in `.tscn`, consistently within a feature; don't mix both for one screen.
+- `ImplicitUsings` is on everywhere (System.Threading is off for Godot.Timer). Where a name clashes, qualify it:
+  `Godot.FileAccess`, `Godot.Environment`.
 - R3 subscriptions in nodes use `AddTo(this)`. Saves are game state (System.Text.Json source-gen, versioned
   migrations, atomic write + `.bak`), never node state.
 - Tests: TUnit for pure code (`dotnet run --project tests/<Project>.Tests`), GdUnit4 when the engine is needed.
