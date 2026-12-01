@@ -29,8 +29,6 @@ so every project carries the version it was checked against, and a change here r
    ```
    `ignore`: vendored code the guards and analyzers skip. `rootAllow`: extra root entries. `tours`: dev-flag runs that
    `-Strict` executes with `--fresh --slot 7`.
-   ```
-   ```
 5. `AGENTS.md` starting with `@standards/AGENTS.md`, `CLAUDE.md` containing `@AGENTS.md`.
 
 ## Changing the standard
