@@ -1,7 +1,0 @@
-<!-- Vendored from godot_tech/standards. Imported by the test project, which compiles every Core/ folder:
-     pure rules get the stricter list (no wall time, no hidden randomness, no console). -->
-<Project>
-  <ItemGroup>
-    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Core.txt" />
-  </ItemGroup>
-</Project>

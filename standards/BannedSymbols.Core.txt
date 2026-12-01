@@ -1,7 +1,0 @@
-P:System.DateTime.UtcNow;Core is pure: time comes in through commands or the game clock
-P:System.DateTimeOffset.Now;Core is pure: time comes in through commands or the game clock
-P:System.DateTimeOffset.UtcNow;Core is pure: time comes in through commands or the game clock
-P:System.Environment.TickCount;Core is pure: time comes in through commands or the game clock
-P:System.Environment.TickCount64;Core is pure: time comes in through commands or the game clock
-M:System.Guid.NewGuid;Core is deterministic: use the session RNG or a counter for ids
-T:System.Console;Core reports through events and return values, not the console

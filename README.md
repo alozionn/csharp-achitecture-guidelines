@@ -8,7 +8,7 @@ so every project carries the version it was checked against, and a change here r
 |---|---|
 | `AGENTS.md` | The rules. A project's own `AGENTS.md` starts with `@standards/AGENTS.md`. |
 | `Standards.props` | Analyzers, code style in the build, BannedApiAnalyzers; warnings-as-errors when `StandardsStrict=true`. |
-| `BannedSymbols.txt`, `BannedSymbols.Core.*` | Banned APIs for all code, and the stricter list for `Core/` (applied in the test project). |
+| `BannedSymbols.txt` | Banned APIs (the stricter Core rules live in `GuardTests.cs`, scoped by folder). |
 | `GuardTests.cs` | Structure guards (file cap, layer names, Core purity, `game/` layout, clean root, flag expiry). |
 | `check.ps1` | Format, build, tests, report; `-Strict` for `main`. Called by the project's `tools/check.ps1`. |
 | `hooks/` | Git hooks: check on commit, strict on `main`. |
@@ -23,8 +23,7 @@ so every project carries the version it was checked against, and a change here r
    ```
    then `./vendor.ps1 standards` (the first time, copy `standards/vendor.ps1` from here).
 2. `./standards/install.ps1`: root configs, CSharpier tool manifest, `tools/check.ps1`, git hooks, `.claude/settings.json`.
-3. Every csproj: `<Import Project="standards/Standards.props" />` (path relative to it). The test csproj also imports
-   `standards/BannedSymbols.Core.props` and compiles `<Compile Include="../../standards/GuardTests.cs" />`.
+3. Every csproj: `<Import Project="standards/Standards.props" />` (path relative to it). The test csproj also compiles `<Compile Include="../../standards/GuardTests.cs" />`.
 4. `global.json` pins the .NET SDK; `standards.json` holds the project's settings:
    ```json
    {

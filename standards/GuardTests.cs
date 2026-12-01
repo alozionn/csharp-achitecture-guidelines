@@ -50,15 +50,21 @@ public partial class GuardTests
         Fail(bad, "types with layer names");
     }
 
+    static readonly (Regex re, string why)[] CoreBans =
+    [
+        (new(@"^\s*using\s+(static\s+)?Godot\b|\bGodot\.\w", RegexOptions.Multiline), "references Godot"),
+        (new(@"\bDateTime(Offset)?\.(Utc)?Now\b|\bEnvironment\.TickCount|\bStopwatch\b"), "reads wall time (pass it in)"),
+        (new(@"\bGuid\.NewGuid\b|\bnew\s+Random\s*\(\s*\)"), "uses unseeded randomness (use the session RNG)"),
+        (new(@"\bConsole\.\w"), "writes to the console (report through events or return values)"),
+    ];
+
     [Test]
     public void CoreFoldersArePure()
     {
-        var godot = new Regex(@"^\s*using\s+(static\s+)?Godot\b|\bGodot\.\w", RegexOptions.Multiline);
         var bad = CodeFiles()
             .Where(f => Rel(f).Split('/').Contains("Core", StringComparer.OrdinalIgnoreCase))
-            .Where(f => godot.IsMatch(File.ReadAllText(f)))
-            .Select(Rel);
-        Fail(bad, "Core/ files that reference Godot");
+            .SelectMany(f => CoreBans.Where(b => b.re.IsMatch(File.ReadAllText(f))).Select(b => $"{Rel(f)}: {b.why}"));
+        Fail(bad, "Core/ files that aren't pure");
     }
 
     [Test]
@@ -79,7 +85,7 @@ public partial class GuardTests
         var allowed = RootAllowed.Concat(Settings.RootAllow).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var bad = Directory.GetFileSystemEntries(Root)
             .Select(Path.GetFileName)
-            .Where(e => !allowed.Contains(e) && !e.EndsWith(".csproj") && !e.EndsWith(".sln") && !e.EndsWith(".slnx"))
+            .Where(e => !allowed.Contains(e) && !e.EndsWith(".csproj", StringComparison.Ordinal) && !e.EndsWith(".sln", StringComparison.Ordinal) && !e.EndsWith(".slnx", StringComparison.Ordinal))
             .Select(e => $"{e} (notes go to docs/, throwaway output to .scratch/, or list it in standards.json rootAllow)");
         Fail(bad, "unexpected entries in the project root");
     }
@@ -140,13 +146,14 @@ public partial class GuardTests
         public string[] Ignore { get; set; } = [];
         public string[] RootAllow { get; set; } = [];
 
+        static readonly JsonSerializerOptions Json =
+            new() { PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip };
+
         public static ProjectSettings Load(string root)
         {
             var f = Path.Combine(root, "standards.json");
             if (!File.Exists(f)) return new ProjectSettings();
-            return JsonSerializer.Deserialize<ProjectSettings>(File.ReadAllText(f),
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip })
-                ?? new ProjectSettings();
+            return JsonSerializer.Deserialize<ProjectSettings>(File.ReadAllText(f), Json) ?? new ProjectSettings();
         }
     }
 }

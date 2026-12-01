@@ -3,6 +3,9 @@
 <Project>
   <PropertyGroup>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- One set of usings everywhere (game, tests, tools compile the same Core files). System.Threading is out:
+         its Timer clashes with Godot.Timer. -->
+    <ImplicitUsings>enable</ImplicitUsings>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <!-- IDE0005 (unused usings) only reports in the build with this on; CS1591 is the missing-doc noise it brings. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -11,6 +14,8 @@
     <TreatWarningsAsErrors Condition="'$(StandardsStrict)' == 'true'">true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <Using Remove="System.Threading" />
+    <Using Remove="System.Net.Http" />
     <!-- The standards folder holds GuardTests.cs for the test project; the game never compiles it. -->
     <Compile Remove="$(MSBuildThisFileDirectory)**/*.cs" />
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="4.14.0" PrivateAssets="all" />

@@ -70,7 +70,8 @@ content/ data/ assets/    data, generated packs, art (assets are referenced by k
   is a small vocabulary in code keyed by data. No inheritance trees beyond Godot's node types; prefer composition.
 - No static mutable state outside one autoload/host per concern.
 - **[checked]** Banned APIs (`BannedSymbols.txt`): `DateTime.Now`, unseeded `new Random()`, `Thread.Sleep`,
-  Newtonsoft. In `Core/` also `DateTime.UtcNow`, `Environment.TickCount`, `Guid.NewGuid`, `Console`.
+  Newtonsoft. In `Core/` the guard also fails on wall time (`DateTime.UtcNow`, `TickCount`, `Stopwatch`),
+  `Guid.NewGuid` and `Console`: time, randomness and output come in and go out through the shell.
 - No `#pragma warning disable` or `[SuppressMessage]` without a comment saying why on the same line.
 
 ## 5. Determinism and the agent's eyes and hands
