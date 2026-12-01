@@ -21,8 +21,16 @@ thresholds are `arch.*` keys in `.editorconfig`). Warnings are fine on a branch,
 | ARCH007 / 008 | no `virtual`/`abstract` members of our own; `override` only of Godot, R3 or System members |
 | ARCH010 | no role names (`*Manager`, `*Service`, `*Helper`...) |
 | ARCH011 | `Core/` folders: no Godot, wall time, ticks, `Stopwatch`, `Guid.NewGuid`, `Console` |
+| ARCH014 | comments are `// WHY:` (a reason the code can't say) or `// REF:` (a spec, paper, issue, engine doc) only; no `TODO`/`FIXME`/`HACK`/`XXX`/`TEMP` anywhere, no notes, no commented-out code; `///` docs allowed |
+| ARCH015 | no `#if false` / `#elif true`: delete dead code instead of switching it off |
+| ARCH016 | no empty `catch`; a catch-all (`Exception`, bare `catch`) rethrows or uses the exception, or has a `when` filter |
+| ARCH017 | no null-forgiving `!` |
 
 Tests (`tests/**`) skip ARCH001 and ARCH009 and may hold 60 functions per file: many short named cases are the point.
+
+Quick hacks the analyzer can't see are a review matter: a magic number standing in for a rule, a frame or timer wait
+that dodges a race, a special case keyed on one id, a `try` around code that shouldn't throw. The fix is the real
+change, never a `// WHY:` excusing the shortcut. A `#pragma` keeps its reason as a plain comment on its own line.
 
 ## Banned APIs and analyzers
 

@@ -24,7 +24,7 @@ public sealed class InheritanceRulesAnalyzer : DiagnosticAnalyzer
     {
         var symbol = context.Symbol;
 
-        // Record-synthesized members (Equals, PrintMembers, EqualityContract...) are implicit; accessors are
+        // WHY: record-synthesized members (Equals, PrintMembers, EqualityContract...) are implicit; accessors are
         // covered by their property/event.
         if (symbol.IsImplicitlyDeclared || symbol is IMethodSymbol { MethodKind: not MethodKind.Ordinary })
         {
@@ -49,7 +49,7 @@ public sealed class InheritanceRulesAnalyzer : DiagnosticAnalyzer
                 Descriptors.ForbiddenOverride, location, symbol.Name, origin, allowed));
         }
 
-        // Interface members are implicitly abstract/virtual; they're contracts, not inheritance.
+        // WHY: interface members are implicitly abstract/virtual; they're contracts, not inheritance.
         if ((symbol.IsVirtual || symbol.IsAbstract) && symbol.ContainingType.TypeKind != TypeKind.Interface)
         {
             context.ReportDiagnostic(Diagnostic.Create(

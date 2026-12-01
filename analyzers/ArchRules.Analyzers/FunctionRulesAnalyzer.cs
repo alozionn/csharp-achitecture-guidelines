@@ -107,7 +107,7 @@ public sealed class FunctionRulesAnalyzer : DiagnosticAnalyzer
             .DescendantNodes()
             .Where(node => FunctionShapes.Kinds.Contains(node.Kind()))
             .Select(FunctionShapes.Describe)
-            .Where(info => info is not null)
+            .OfType<FunctionInfo>()
             .ToList();
 
         if (functions.Count <= config.MaxFunctionsPerFile)
@@ -115,8 +115,7 @@ public sealed class FunctionRulesAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        // Point at the first function over the limit.
-        var location = functions[config.MaxFunctionsPerFile]!.Location;
+        var location = functions[config.MaxFunctionsPerFile].Location;
         context.ReportDiagnostic(
             Diagnostic.Create(
                 Descriptors.TooManyFunctions,

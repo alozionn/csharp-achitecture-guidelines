@@ -32,7 +32,7 @@ public sealed class SignatureRulesAnalyzer : DiagnosticAnalyzer
 
         var config = ArchConfig.Read(context.Options, context.Node.SyntaxTree);
         var parameters = ParameterCount(context.Node);
-        // An override or interface implementation takes the parameters its contract gives it.
+        // WHY: an override or interface implementation takes the parameters its contract gives it.
         var symbol = parameters > config.MaxParameters
             ? context.SemanticModel.GetDeclaredSymbol(context.Node, context.CancellationToken)
             : null;
@@ -75,7 +75,7 @@ public sealed class SignatureRulesAnalyzer : DiagnosticAnalyzer
             {
                 VariableDeclaratorSyntax v when v.Parent?.Parent is not FieldDeclarationSyntax => v.Identifier,
                 ForEachStatementSyntax f => f.Identifier,
-                // A pattern variable of one switch arm or case label lives in that arm only: not counted.
+                // WHY: a pattern variable of one switch arm or case label lives in that arm only: not counted.
                 SingleVariableDesignationSyntax d when d.Ancestors()
                     .SkipWhile(a => a is PatternSyntax or VariableDesignationSyntax)
                     .First() is not (SwitchExpressionArmSyntax or CasePatternSwitchLabelSyntax) => d.Identifier,

@@ -66,6 +66,7 @@ arch.file_warn_lines = 500
 arch.file_error_lines = 1200
 arch.allowed_override_namespaces = Godot, R3, System
 arch.pure_folders = Core
+arch.comment_tags = WHY, REF
 
 # Tests: many short, named cases in one file are the point.
 [tests/**.cs]

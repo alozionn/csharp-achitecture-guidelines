@@ -95,7 +95,7 @@ public sealed class OwnershipRulesAnalyzer : DiagnosticAnalyzer
         var shown = symbol is INamespaceSymbol ? symbol.ToDisplayString()
             : symbol is ITypeSymbol ? typeName
             : typeName + "." + symbol.Name;
-        var space = symbol is INamespaceSymbol ? shown : type!.ContainingNamespace?.ToDisplayString() ?? string.Empty;
+        var space = symbol is INamespaceSymbol ? shown : type?.ContainingNamespace?.ToDisplayString() ?? string.Empty;
         var listed = type is not null && config.PureForbiddenSymbols.Any(e => e == typeName || e == shown);
         var inForbidden = config.PureForbiddenNamespaces.Any(
             f => space == f || space.StartsWith(f + ".", StringComparison.Ordinal));

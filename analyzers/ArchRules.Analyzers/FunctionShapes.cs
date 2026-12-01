@@ -41,7 +41,7 @@ internal static class FunctionShapes
 
     public static FunctionInfo? Describe(SyntaxNode node)
     {
-        var bodies = Bodies(node).Where(body => body is not null).Select(body => body!).ToList();
+        var bodies = Bodies(node).OfType<SyntaxNode>().ToList();
         if (bodies.Count == 0)
         {
             return null;

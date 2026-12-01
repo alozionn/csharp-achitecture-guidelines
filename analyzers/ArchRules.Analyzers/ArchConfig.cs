@@ -38,11 +38,13 @@ internal sealed class ArchConfig
     public ImmutableArray<string> PureFolders { get; private set; }
     public ImmutableArray<string> PureForbiddenNamespaces { get; private set; }
     public ImmutableArray<string> PureForbiddenSymbols { get; private set; }
+    public ImmutableArray<string> CommentTags { get; private set; }
+    public ImmutableArray<string> CommentBannedMarkers { get; private set; }
 
     private const string DefaultBannedSuffixes =
         "Manager, Service, Helper, Helpers, Util, Utils, Facade, Wrapper, Controller, Provider";
 
-    // Wall time, ticks, fresh ids and console output come into a pure folder from the shell, never from inside.
+    // WHY: wall time, ticks, fresh ids and console output come into a pure folder from the shell, never from inside.
     private const string DefaultPureSymbols =
         "System.DateTime.Now, System.DateTime.UtcNow, System.DateTime.Today, System.DateTimeOffset.Now, " +
         "System.DateTimeOffset.UtcNow, System.Environment.TickCount, System.Environment.TickCount64, " +
@@ -67,14 +69,16 @@ internal sealed class ArchConfig
             FileErrorLines = ints["arch.file_error_lines"],
             MaxParameters = ints["arch.max_parameters"],
             MaxVariables = ints["arch.max_variables"],
-            // Unparseable value falls back to the default (true).
             MinBodyAppliesToProperties = !bool.TryParse(propertiesRaw.Trim(), out var applies) || applies,
-            // System: overriding ToString/Equals or extending a BCL type is not an own hierarchy.
+            // WHY: System is allowed because overriding ToString/Equals or extending a BCL type is not an own
+            // hierarchy.
             AllowedOverrideNamespaces = List(o, "arch.allowed_override_namespaces", "Godot, R3, System"),
             BannedTypeSuffixes = List(o, "arch.banned_type_suffixes", DefaultBannedSuffixes),
             PureFolders = List(o, "arch.pure_folders", "Core"),
             PureForbiddenNamespaces = List(o, "arch.pure_forbidden_namespaces", "Godot"),
             PureForbiddenSymbols = List(o, "arch.pure_forbidden_symbols", DefaultPureSymbols),
+            CommentTags = List(o, "arch.comment_tags", "WHY, REF"),
+            CommentBannedMarkers = List(o, "arch.comment_banned_markers", "TODO, FIXME, HACK, XXX, TEMP"),
         };
     }
 

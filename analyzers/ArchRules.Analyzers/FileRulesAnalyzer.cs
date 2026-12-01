@@ -51,7 +51,7 @@ public sealed class FileRulesAnalyzer : DiagnosticAnalyzer
         var count = text.Lines.Count;
         if (count > 0 && text.Lines[count - 1].Span.Length == 0)
         {
-            count--; // trailing newline creates an empty final "line"
+            count--; // WHY: a trailing newline creates an empty final "line"
         }
 
         var location = Location.Create(context.Tree, new TextSpan(0, 0));

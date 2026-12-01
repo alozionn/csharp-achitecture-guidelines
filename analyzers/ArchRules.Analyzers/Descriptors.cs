@@ -122,4 +122,40 @@ internal static class Descriptors
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
     );
+
+    public static readonly DiagnosticDescriptor UntaggedComment = new(
+        "ARCH014",
+        "Comment without a WHY/REF tag",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    public static readonly DiagnosticDescriptor ConstantCondition = new(
+        "ARCH015",
+        "Preprocessor condition with a literal",
+        "'#{0}' tests a literal; delete the dead branch instead of switching it off",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    public static readonly DiagnosticDescriptor SwallowedException = new(
+        "ARCH016",
+        "Swallowed exception",
+        "{0}; rethrow, or use the exception (log or report it)",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    public static readonly DiagnosticDescriptor NullForgiving = new(
+        "ARCH017",
+        "Null-forgiving operator",
+        "'!' silences the null check on '{0}'; handle null or fix the declaration",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
 }
