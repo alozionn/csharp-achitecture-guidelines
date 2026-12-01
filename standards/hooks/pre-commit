@@ -1,0 +1,6 @@
+#!/bin/sh
+# Vendored from godot_tech/standards. Every commit runs the check; on main it is strict.
+branch=$(git symbolic-ref --short -q HEAD)
+mode="-NoFix"
+case "$branch" in main|master) mode="-Strict" ;; esac
+exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File standards/check.ps1 $mode

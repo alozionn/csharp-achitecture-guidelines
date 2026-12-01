@@ -1,0 +1,51 @@
+# Vendored from godot_tech/standards (standards/root.editorconfig); install.ps1 copies it to the project root.
+# Edit it at the source. Project-only additions go in a second [section] below the marker line.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{json,csproj,props,targets,yml,yaml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+max_line_length = 120
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_prefer_braces = when_multiline:silent
+csharp_style_var_for_built_in_types = true:silent
+csharp_style_var_when_type_is_apparent = true:silent
+csharp_style_var_elsewhere = true:silent
+dotnet_style_qualification_for_field = false:silent
+
+# What agents leave behind: unused and unreachable code, needless casts and assignments.
+dotnet_diagnostic.IDE0005.severity = warning   # unused using
+dotnet_diagnostic.IDE0035.severity = warning   # unreachable code
+dotnet_diagnostic.IDE0051.severity = warning   # unused private member
+dotnet_diagnostic.IDE0052.severity = warning   # private member written but never read
+dotnet_diagnostic.IDE0059.severity = warning   # value assigned and never used
+dotnet_diagnostic.IDE0060.severity = warning   # unused parameter
+dotnet_diagnostic.IDE0004.severity = warning   # unnecessary cast
+dotnet_diagnostic.IDE0161.severity = warning   # file-scoped namespace
+dotnet_diagnostic.IDE0001.severity = suggestion
+dotnet_diagnostic.IDE0002.severity = suggestion
+
+# Noise for a game codebase.
+dotnet_diagnostic.CA1822.severity = none       # "could be static": Godot callbacks and views read better as instance
+dotnet_diagnostic.CA1716.severity = none       # identifiers that are keywords in VB
+dotnet_diagnostic.CA1707.severity = none       # underscores in test names
+dotnet_diagnostic.CA1805.severity = none       # explicit default initialisers
+dotnet_diagnostic.CA1515.severity = none       # make public types internal (Godot needs public scripts)
+dotnet_diagnostic.CA1002.severity = none
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.CS1591.severity = none
+
+[{**/obj/**,**/.godot/**,**/addons/**}]
+generated_code = true
