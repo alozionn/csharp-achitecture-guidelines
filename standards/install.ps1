@@ -7,7 +7,11 @@ Set-Location $root
 $s = $PSScriptRoot
 $settings = if (Test-Path standards.json) { Get-Content standards.json -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
 
-Copy-Item "$s/root.editorconfig" .editorconfig -Force
+$ec = [IO.File]::ReadAllText("$s/root.editorconfig")
+foreach ($i in @($settings.ignore | Where-Object { $_ })) {
+    $ec += "`n[$($i.Trim('/'))/**]`ngenerated_code = true`ndotnet_analyzer_diagnostic.severity = none`n"
+}
+[IO.File]::WriteAllText("$root/.editorconfig", $ec)
 Copy-Item "$s/root.csharpierrc.json" .csharpierrc.json -Force
 Copy-Item "$s/vendor.ps1" vendor.ps1 -Force
 $ignore = @('.godot/', '.scratch/', 'addons/', 'standards/', '**/bin/', '**/obj/') +

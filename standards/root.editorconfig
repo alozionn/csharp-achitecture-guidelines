@@ -54,5 +54,7 @@ dotnet_diagnostic.CA1826.severity = none       # indexer instead of First()
 dotnet_diagnostic.CA1051.severity = none       # public fields (Godot exports, plain data)
 # Kept on purpose: CA1305/CA1310 (culture: a "ro" locale must not change how numbers parse or save), CA1001.
 
-[{**/obj/**,**/.godot/**,**/addons/**}]
+# Vendored and generated code is not ours to fix. install.ps1 appends a section per standards.json "ignore" entry.
+[addons/**]
 generated_code = true
+dotnet_analyzer_diagnostic.severity = none

@@ -35,7 +35,7 @@ $strictProp = if ($Strict) { '-p:StandardsStrict=true' } else { '-p:StandardsStr
 $script:warnings = 0
 foreach ($p in $projects) {
     Step "build $(Rel $p.FullName)" {
-        $out = dotnet build $p.FullName -nologo -v q $strictProp 2>&1
+        $out = dotnet build $p.FullName -nologo -v q --no-incremental $strictProp 2>&1
         $code_ = $LASTEXITCODE
         $out | Where-Object { $_ -match ': (error|warning) ' } | Sort-Object -Unique | ForEach-Object { Write-Host $_ }
         $m = $out | Select-String '(\d+) Warning\(s\)' | Select-Object -Last 1
