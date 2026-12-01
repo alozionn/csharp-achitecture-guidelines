@@ -24,8 +24,9 @@ foreach ($n in $names) {
         git -C $repo fetch --quiet origin
         if ($LASTEXITCODE) { throw "fetch failed for $n" }
     }
-    $commit = git -C $repo rev-parse "$want^{commit}" 2>$null
-    if (-not $commit) { $commit = git -C $repo rev-parse "origin/$want^{commit}" }
+    # a branch name resolves to the fetched remote branch first: the cache's own branch goes stale
+    $commit = if ($From) { $null } else { git -C $repo rev-parse --verify -q "origin/$want^{commit}" 2>$null }
+    if (-not $commit) { $commit = git -C $repo rev-parse "$want^{commit}" 2>$null }
     if (-not $commit) { throw "Ref '$want' not found in $repo" }
 
     $zip = Join-Path ([IO.Path]::GetTempPath()) "vendor_$n.zip"
