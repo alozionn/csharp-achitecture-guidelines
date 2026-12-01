@@ -46,6 +46,13 @@ dotnet_diagnostic.CA1515.severity = none       # make public types internal (God
 dotnet_diagnostic.CA1002.severity = none
 dotnet_diagnostic.CA1062.severity = none
 dotnet_diagnostic.CS1591.severity = none
+dotnet_diagnostic.CA1852.severity = none       # seal internal types
+dotnet_diagnostic.CA1725.severity = none       # parameter names matching the base (Godot overrides)
+dotnet_diagnostic.CA1859.severity = none       # concrete return types for speed
+dotnet_diagnostic.CA1711.severity = none       # type-name suffixes like Stack, Collection
+dotnet_diagnostic.CA1826.severity = none       # indexer instead of First()
+dotnet_diagnostic.CA1051.severity = none       # public fields (Godot exports, plain data)
+# Kept on purpose: CA1305/CA1310 (culture: a "ro" locale must not change how numbers parse or save), CA1001.
 
 [{**/obj/**,**/.godot/**,**/addons/**}]
 generated_code = true
