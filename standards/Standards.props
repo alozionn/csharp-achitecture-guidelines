@@ -16,6 +16,8 @@
   <ItemGroup>
     <Using Remove="System.Threading" />
     <Using Remove="System.Net.Http" />
+    <!-- In Godot projects FileAccess means Godot's (System.IO.FileAccess would clash with it everywhere). -->
+    <Using Include="Godot.FileAccess" Alias="FileAccess" Condition="'$(GodotProjectDir)' != ''" />
     <!-- The standards folder holds GuardTests.cs for the test project; the game never compiles it. -->
     <Compile Remove="$(MSBuildThisFileDirectory)**/*.cs" />
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="4.14.0" PrivateAssets="all" />

@@ -52,6 +52,7 @@ dotnet_diagnostic.CA1859.severity = none       # concrete return types for speed
 dotnet_diagnostic.CA1711.severity = none       # type-name suffixes like Stack, Collection
 dotnet_diagnostic.CA1826.severity = none       # indexer instead of First()
 dotnet_diagnostic.CA1051.severity = none       # public fields (Godot exports, plain data)
+dotnet_diagnostic.CA1036.severity = none       # comparison operators for every IComparable
 dotnet_diagnostic.CA1861.severity = none       # constant array arguments (test data reads better inline)
 dotnet_diagnostic.CA1001.severity = none       # Godot nodes are IDisposable; the tree owns them
 # Kept on purpose: CA1305/CA1310 (culture: a "ro" locale must not change how numbers parse or save).
