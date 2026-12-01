@@ -20,7 +20,8 @@
     <Using Include="Godot.FileAccess" Alias="FileAccess" Condition="'$(GodotProjectDir)' != ''" />
     <!-- The standards folder holds GuardTests.cs for the test project; the game never compiles it. -->
     <Compile Remove="$(MSBuildThisFileDirectory)**/*.cs" />
-    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="4.14.0" PrivateAssets="all" />
+    <!-- Latest. If a build ever shows CS9057, this analyzer is newer than the SDK's compiler: update .NET (AGENTS.md 13). -->
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
   </ItemGroup>
 </Project>
