@@ -41,9 +41,9 @@ content/ data/ assets/    data, generated packs, art (assets are referenced by k
 - **A feature owns its commands, events, state and save fields.** A file that grows a section per feature (one big
   Commands/Events/Model file) is a smell: split it along features.
 - **`shared/` must be earned:** something moves there when a second feature actually needs it, not in anticipation.
-- **Namespace = feature:** `<Root>.<Feature>` for a feature (core and views alike), `<Root>.Shared` /
-  `<Root>.Dev`. A `using` of another feature is a dependency; `check.ps1` lists them so you can see what deleting a
-  feature would touch. Keep that list short and one-directional.
+- **One namespace per project** (`<Root>`; tests `<Root>.Tests`). Folders carry the structure; per-folder namespaces
+  only add `using` churn and break the session's per-feature partials (`GameSession.<Feature>.cs` in the feature's
+  `Core/`, holding that feature's commands, events and handlers).
 
 ## 3. Files
 
@@ -115,7 +115,7 @@ overrides, F3 panel). They are for work in progress on the trunk, not for settin
 
 `tools/check.ps1` (calls `standards/check.ps1`) is the only command to remember. It fixes what the analyzers flag
 (`dotnet format style/analyzers`: unused usings, redundant casts...), builds, runs the tests, then prints a report:
-long files, small folders, feature dependencies, unexplained suppressions, toolchain drift.
+long files, small folders, unexplained suppressions, toolchain drift.
 
 - `-Strict`: nothing is auto-fixed, warnings are errors, the project's tours run, outdated packages are listed.
 - **Git hooks** (`standards/hooks`, set by `standards/install.ps1`): every commit runs the check; on `main` it runs
