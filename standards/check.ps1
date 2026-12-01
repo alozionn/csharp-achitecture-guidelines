@@ -80,15 +80,6 @@ if (Test-Path game) {
     }
 }
 $csproj = Get-ChildItem *.csproj | Select-Object -First 1
-$rootNs = if ($csproj) { ([xml](Get-Content $csproj.FullName)).Project.PropertyGroup.RootNamespace | Where-Object { $_ } | Select-Object -First 1 }
-if ($rootNs -and (Test-Path game/features)) {
-    $features = @(Get-ChildItem game/features -Directory | ForEach-Object Name)
-    foreach ($f in $features) {
-        $uses = Get-ChildItem "game/features/$f" -Recurse -Filter *.cs | Select-String "^using (static )?$rootNs\.(\w+)" |
-            ForEach-Object { $_.Matches[0].Groups[2].Value } | Where-Object { $_ -in $features -and $_ -ne $f } | Sort-Object -Unique
-        Write-Host ("feature {0,-12} uses {1}" -f $f, $(if ($uses) { $uses -join ', ' } else { '-' }))
-    }
-}
 $pragmas = $code | Select-String '#pragma warning disable|SuppressMessage' | Where-Object { $_.Line -notmatch '//' }
 foreach ($p in $pragmas) { Write-Host "unexplained suppression  $(Rel $p.Path):$($p.LineNumber)" -ForegroundColor Yellow }
 
