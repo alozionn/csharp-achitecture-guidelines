@@ -127,22 +127,28 @@ if ($Brief) { foreach ($d in $all) { Show-Brief $d }; return }
 
 # ---- full markdown report
 $md = [System.Collections.Generic.List[string]]::new()
+$q = [string][char]96     # a markdown code quote; nested quotes in strings trip Windows PowerShell 5.1
+function Or-None($items) { if (@($items).Count) { @($items) -join ', ' } else { 'none' } }
 $md.Add("# Standard survey`n")
 foreach ($d in $all) {
     $md.Add("## $($d.Name)`n")
     $md.Add("- **Pin:** $($d.Pin); $($d.Behind.Count) commits behind the source")
     foreach ($b in $d.Behind) { $md.Add("  - $b") }
-    $md.Add("- **Local edits to the vendored standard:** $(if ($d.Edited.Count) { $d.Edited -join ', ' } else { 'none' })")
+    $md.Add('- **Local edits to the vendored standard:** ' + (Or-None $d.Edited))
     $md.Add("- **Overrides ($($d.Overrides.Count)):**")
-    foreach ($o in $d.Overrides) { $md.Add("  - ``[$($o.Section)] $($o.Key) = $($o.Value)``: $(if ($o.Why) { $o.Why } else { '**no reason given**' })") }
+    foreach ($o in $d.Overrides) {
+        $why = $o.Why; if (-not $why) { $why = '**no reason given**' }
+        $md.Add('  - ' + $q + "[$($o.Section)] $($o.Key) = $($o.Value)" + $q + ': ' + $why)
+    }
     $byRule = $d.Baseline | Group-Object Key | Sort-Object Count -Descending
-    $md.Add("- **Baseline:** $(@($d.Baseline | Select-Object -ExpandProperty Section -Unique).Count) files")
-    foreach ($r in $byRule) { $md.Add("  - $($r.Name -replace 'dotnet_diagnostic\.|\.severity', ''): $($r.Count) files") }
+    $files = @($d.Baseline | Select-Object -ExpandProperty Section -Unique).Count
+    $md.Add("- **Baseline:** $files files")
+    foreach ($r in $byRule) { $md.Add('  - ' + ($r.Name -replace 'dotnet_diagnostic\.|\.severity', '') + ": $($r.Count) files") }
     $md.Add("- **Suppressions in code ($($d.Suppressions.Count)):**")
-    foreach ($s in $d.Suppressions) { $md.Add("  - ``$s``") }
-    $md.Add("- **Analyzer settings in csproj files:** $(if ($d.Csproj.Count) { ($d.Csproj | ForEach-Object { "``$_``" }) -join '; ' } else { 'none' })")
-    $md.Add("- **Vendored folders skipped:** $(if ($d.Ignore.Count) { $d.Ignore -join ', ' } else { 'none' })")
-    $md.Add("- **Project rules (AGENTS.md headings and bold leads; candidates to generalise):**")
+    foreach ($s in $d.Suppressions) { $md.Add('  - ' + $q + $s + $q) }
+    $md.Add('- **Analyzer settings in csproj files:** ' + (Or-None ($d.Csproj | ForEach-Object { $q + $_ + $q })))
+    $md.Add('- **Vendored folders skipped:** ' + (Or-None $d.Ignore))
+    $md.Add('- **Project rules (AGENTS.md headings and bold leads; candidates to generalise):**')
     foreach ($r in $d.Rules) { $md.Add("  $r") }
     $md.Add('')
 }
@@ -153,7 +159,7 @@ if ($all.Count -gt 1) {
         Group-Object S | Where-Object { @($_.Group.P | Select-Object -Unique).Count -gt 1 }
     $md.Add('- **The same override in several projects (candidate for the standard):**')
     if (-not $shared) { $md.Add('  - none') }
-    foreach ($g in $shared) { $md.Add("  - ``$($g.Name)`` in $(@($g.Group.P | Select-Object -Unique) -join ', ')") }
+    foreach ($g in $shared) { $md.Add('  - ' + $q + $g.Name + $q + ' in ' + (Or-None ($g.Group.P | Select-Object -Unique))) }
     $md.Add('- **Rules under pressure (share of baselined files, per project):**')
     $rules = $all | ForEach-Object { $_.Baseline } | Group-Object Key | Sort-Object Count -Descending
     foreach ($r in $rules) {
