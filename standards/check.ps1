@@ -1,5 +1,5 @@
 # Vendored from godot_tech/standards; edit it there. Run through tools/check.ps1 from the project root.
-#   tools/check.ps1            format (CSharpier), build, test, report
+#   tools/check.ps1            fix analyzer findings (dotnet format), build, test, report
 #   tools/check.ps1 -Strict    warnings are errors, format is checked not fixed, tours run, outdated packages listed
 #   tools/check.ps1 -NoFix     check formatting instead of fixing it (what the git hook runs on branches)
 param([switch]$Strict, [switch]$NoFix, [switch]$NoTours)
@@ -23,10 +23,9 @@ function Ignored([string]$rel) {
 }
 $code = @(Get-ChildItem -Recurse -File -Filter *.cs | Where-Object { -not (Ignored (Rel $_.FullName)) })
 
-# ---- format
-dotnet tool restore *> $null
-if ($Strict -or $NoFix) { Step 'format (check; run tools/check.ps1 to fix)' { dotnet csharpier check . } }
-else { Step 'format' { dotnet csharpier format . | Out-Null } }
+# ---- fix what the analyzers flag (unused usings, redundant casts...). No whitespace reflow: code keeps its own shape.
+$fixable = @(Get-ChildItem *.csproj) + @(Get-ChildItem tests, tools -Recurse -Filter *.csproj -ErrorAction SilentlyContinue)
+if (-not $Strict -and -not $NoFix) { foreach ($p in $fixable) { Step "fix $(Rel $p.FullName)" { dotnet format style $p.FullName --severity warn -v q; dotnet format analyzers $p.FullName --severity warn -v q } } }
 
 # ---- build
 $projects = @(Get-ChildItem *.csproj) + @(Get-ChildItem tests, tools -Recurse -Filter *.csproj -ErrorAction SilentlyContinue |

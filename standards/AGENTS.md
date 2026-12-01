@@ -113,14 +113,17 @@ overrides, F3 panel). They are for work in progress on the trunk, not for settin
 
 ## 8. The check
 
-`tools/check.ps1` (calls `standards/check.ps1`) is the only command to remember. It formats (CSharpier), builds and
-runs the tests, then prints a report: long files, small folders, feature dependencies, toolchain drift.
+`tools/check.ps1` (calls `standards/check.ps1`) is the only command to remember. It fixes what the analyzers flag
+(`dotnet format style/analyzers`: unused usings, redundant casts...), builds, runs the tests, then prints a report:
+long files, small folders, feature dependencies, unexplained suppressions, toolchain drift.
 
-- `-Strict`: warnings are errors, formatting is checked not fixed, the project's tours run, outdated packages listed.
+- `-Strict`: nothing is auto-fixed, warnings are errors, the project's tours run, outdated packages are listed.
 - **Git hooks** (`standards/hooks`, set by `standards/install.ps1`): every commit runs the check; on `main` it runs
   `-Strict`. Merges into `main` are `--no-ff` so the pre-merge hook runs. Warnings are fine on branches, never on
   `main`. Never bypass a hook (`--no-verify`).
-- **Claude Code hook**: CSharpier formats each `.cs` file on edit.
+- **No whitespace formatter.** CSharpier was tried and grew the code 30% (one declarator per line, exploded
+  initialisers); `dotnet format whitespace` churned brace styles. Code keeps its compact shape: follow the style of the
+  file you are in, one statement per line, no gratuitous line breaks.
 
 ## 9. Definition of done
 
@@ -156,7 +159,7 @@ runs the tests, then prints a report: long files, small folders, feature depende
   and report: lines saved, API fit, Godot/.NET compatibility, licence (MIT/Apache/BSD/zlib only), a release in the
   last 12 months. The user decides.
 - Each project keeps `docs/decisions/libraries.md`: what each dependency is for, licence, alternative considered,
-  cost to remove. Current set: R3 (+ R3.Godot), TUnit, System.Text.Json source-gen, CSharpier, BannedApiAnalyzers;
+  cost to remove. Current set: R3 (+ R3.Godot), TUnit, System.Text.Json source-gen, BannedApiAnalyzers;
   GdUnit4 for engine tests; Microsoft.FeatureManagement through `featureflags`.
 - Use libraries directly, no wrapper layer. When a library replaces hand-written code, delete that code and ban its
   entry points in `BannedSymbols.txt`.

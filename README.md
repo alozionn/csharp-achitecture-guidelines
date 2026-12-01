@@ -12,8 +12,7 @@ so every project carries the version it was checked against, and a change here r
 | `GuardTests.cs` | Structure guards (file cap, layer names, Core purity, `game/` layout, clean root, flag expiry). |
 | `check.ps1` | Format, build, tests, report; `-Strict` for `main`. Called by the project's `tools/check.ps1`. |
 | `hooks/` | Git hooks: check on commit, strict on `main`. |
-| `format-edited.ps1`, `claude-settings.json` | Claude Code hook that formats each edited `.cs` file. |
-| `root.editorconfig`, `root.csharpierrc.json`, `vendor.ps1` | Copied to the project root by `install.ps1`. |
+| `root.editorconfig`, `vendor.ps1` | Copied to the project root by `install.ps1`. |
 
 ## Adding it to a project
 
@@ -22,15 +21,15 @@ so every project carries the version it was checked against, and a change here r
    { "standards": { "repo": "D:/Programming/GameDev/godot_tech/standards", "ref": "main", "path": "standards", "dest": "standards" } }
    ```
    then `./vendor.ps1 standards` (the first time, copy `standards/vendor.ps1` from here).
-2. `./standards/install.ps1`: root configs, CSharpier tool manifest, `tools/check.ps1`, git hooks, `.claude/settings.json`.
+2. `./standards/install.ps1`: `.editorconfig`, `vendor.ps1`, `tools/check.ps1`, `.gitignore` entries, git hooks.
 3. Every csproj: `<Import Project="standards/Standards.props" />` (path relative to it). The test csproj also compiles `<Compile Include="../../standards/GuardTests.cs" />`.
 4. `global.json` pins the .NET SDK; `standards.json` holds the project's settings:
    ```json
-   {
-     "ignore": ["ocean", "terrain"],        // vendored or generated code the guards and formatter skip
-     "rootAllow": ["shaders", "i18n"],      // extra entries allowed in the project root
-     "tours": ["--tour", "--wtour"]         // dev-flag runs that -Strict executes with --fresh --slot 7
-   }
+   { "ignore": ["ocean", "terrain"], "rootAllow": ["shaders", "i18n"], "tours": ["--tour", "--wtour"] }
+   ```
+   `ignore`: vendored code the guards and analyzers skip. `rootAllow`: extra root entries. `tours`: dev-flag runs that
+   `-Strict` executes with `--fresh --slot 7`.
+   ```
    ```
 5. `AGENTS.md` starting with `@standards/AGENTS.md`, `CLAUDE.md` containing `@AGENTS.md`.
 
