@@ -1,10 +1,10 @@
-# Vendored from godot_tech/standards; edit it there. Run through tools/check.ps1 from the project root.
+# Shared standard (D:/Programming/GameDev/architecture); edit it there. Run through tools/check.ps1 from the project root.
 #   tools/check.ps1            fix analyzer findings (dotnet format), build, test, report
-#   tools/check.ps1 -Strict    warnings are errors, format is checked not fixed, tours run, outdated packages listed
-#   tools/check.ps1 -NoFix     check formatting instead of fixing it (what the git hook runs on branches)
+#   tools/check.ps1 -Strict    warnings are errors, nothing is fixed, tours run, deviations must be explained
+#   tools/check.ps1 -NoFix     don't fix, only check (what the git hook runs on branches)
 param([switch]$Strict, [switch]$NoFix, [switch]$NoTours)
 $ErrorActionPreference = 'Continue'
-$root = Split-Path $PSScriptRoot -Parent
+$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 Set-Location $root
 $settings = if (Test-Path standards.json) { Get-Content standards.json -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
 $ignore = @('.godot', '.git', '.scratch', 'addons', 'standards') + @($settings.ignore | Where-Object { $_ })
@@ -83,12 +83,22 @@ $csproj = Get-ChildItem *.csproj | Select-Object -First 1
 $pragmas = $code | Select-String '#pragma warning disable|SuppressMessage' | Where-Object { $_.Line -notmatch '//' }
 foreach ($p in $pragmas) { Write-Host "unexplained suppression  $(Rel $p.Path):$($p.LineNumber)" -ForegroundColor Yellow }
 
-# toolchain drift: installed versions vs the pins (AGENTS.md section 13)
+# deviations from the standard (tools/survey.ps1): pin, local edits, overrides, baseline. On main they must be clean.
+& "$PSScriptRoot/survey.ps1" -Project $root -Brief
+$dev = & "$PSScriptRoot/survey.ps1" -Project $root -PassThru
+if ($Strict) {
+    if ($dev.Edited.Count) { $failed.Add('the vendored standard was edited in place (edit the source, re-vendor)') }
+    if ($dev.Unexplained.Count) { $failed.Add('.editorconfig overrides without a reason') }
+    if ($dev.BaselineGrew) { $failed.Add("the baseline grew by $($dev.BaselineGrew) (fix the new code instead)") }
+    if ($pragmas) { $failed.Add('suppressions without a reason') }
+}
+
+# toolchain drift: installed versions vs the pins (general/AGENTS.md "Toolchain upgrades")
 $dotnet = (dotnet --version) 2>$null
 if (Test-Path global.json) {
     $pin = (Get-Content global.json -Raw | ConvertFrom-Json).sdk.version
     if ($pin -and $dotnet -and ($dotnet.Split('.')[0..1] -join '.') -ne ($pin.Split('.')[0..1] -join '.')) {
-        Write-Host "toolchain: .NET $dotnet installed, global.json pins $pin -> upgrade steps in AGENTS.md 13" -ForegroundColor Yellow
+        Write-Host "toolchain: .NET $dotnet installed, global.json pins $pin -> upgrade steps in standards/general/AGENTS.md" -ForegroundColor Yellow
     }
 }
 if ($csproj -and (Test-Path local.settings.json)) {
@@ -98,7 +108,7 @@ if ($csproj -and (Test-Path local.settings.json)) {
         $want = $Matches[1]
         $gv = (& $godotExe --version 2>$null | Select-Object -Last 1)
         if ($gv -and -not $gv.StartsWith($want)) {
-            Write-Host "toolchain: Godot $gv in local.settings.json, csproj pins $sdk -> upgrade steps in AGENTS.md 13" -ForegroundColor Yellow
+            Write-Host "toolchain: Godot $gv in local.settings.json, csproj pins $sdk -> upgrade steps in standards/general/AGENTS.md" -ForegroundColor Yellow
         }
     }
 }

@@ -1,37 +1,65 @@
-# standards
+# architecture
 
-The shared engineering standard for the Godot/C# projects under `D:\Programming\GameDev`: the rules
-(`standards/AGENTS.md`) and the tools that enforce them. Projects vendor the `standards/` folder like any tech piece,
-so every project carries the version it was checked against, and a change here reaches a project when it re-vendors.
+The shared engineering standard for the projects under `D:\Programming\GameDev`: the rules, in layers, and the tools
+that enforce them. Projects vendor this whole repo to `standards/` (pinned to a commit), so each one carries the
+version it was checked against.
 
-| File | What |
+| Folder | What |
 |---|---|
-| `AGENTS.md` | The rules. A project's own `AGENTS.md` starts with `@standards/AGENTS.md`. |
-| `Standards.props` | Analyzers, code style in the build, BannedApiAnalyzers; warnings-as-errors when `StandardsStrict=true`. |
-| `BannedSymbols.txt` | Banned APIs (the stricter Core rules live in `GuardTests.cs`, scoped by folder). |
-| `GuardTests.cs` | Structure guards (file cap, layer names, Core purity, `game/` layout, clean root, flag expiry). |
-| `check.ps1` | Format, build, tests, report; `-Strict` for `main`. Called by the project's `tools/check.ps1`. |
-| `hooks/` | Git hooks: check on commit, strict on `main`. |
-| `root.editorconfig`, `vendor.ps1` | Copied to the project root by `install.ps1`. |
+| `general/` | `AGENTS.md`: how we work, in any language (layout, naming, determinism, check, review, deviations). |
+| `csharp/` | `AGENTS.md`, `CSharp.props` (analyzers, banned APIs, warnings-as-errors on `main`), `csharp.editorconfig`, `BannedSymbols.txt`. |
+| `godot/` | `AGENTS.md`, `Godot.props` (imports the C# layer), `godot.editorconfig`, `GuardTests.cs` (project shape). |
+| `analyzers/` | `ArchRules.Analyzers`: the code-shape rules (ARCH001-013) as a Roslyn analyzer; `dist/` holds the built dll projects load. |
+| `tools/` | `check.ps1`, `install.ps1`, `survey.ps1`, `vendor.ps1`, git `hooks/`. |
+| `projects.json` | The projects that vendor this, for `survey.ps1`. |
 
 ## Adding it to a project
 
-1. `vendor.json` at the project root:
+1. `vendor.json` at the project root, then `./vendor.ps1 standards` (the first time, copy `tools/vendor.ps1` from here):
    ```json
-   { "standards": { "repo": "D:/Programming/GameDev/godot_tech/standards", "ref": "main", "path": "standards", "dest": "standards" } }
+   { "standards": { "repo": "D:/Programming/GameDev/architecture", "ref": "main", "path": ".", "dest": "standards" } }
    ```
-   then `./vendor.ps1 standards` (the first time, copy `standards/vendor.ps1` from here).
-2. `./standards/install.ps1`: `.editorconfig`, `vendor.ps1`, `tools/check.ps1`, `.gitignore` entries, git hooks.
-3. Every csproj: `<Import Project="standards/Standards.props" />` (path relative to it). The test csproj also compiles `<Compile Include="../../standards/GuardTests.cs" />`.
-4. `global.json` pins the .NET SDK; `standards.json` holds the project's settings:
+2. `./standards/tools/install.ps1 -Baseline`: `.editorconfig` from the layers (the baseline freezes today's ARCH
+   findings), `vendor.ps1`, `tools/check.ps1`, `.gitignore` entries, git hooks.
+3. The game csproj: `<Import Project="standards/godot/Godot.props" />` (a plain C# project:
+   `standards/csharp/CSharp.props`). Test and tool csprojs import `../../standards/csharp/CSharp.props`; the Godot
+   game's test csproj also compiles `<Compile Include="../../standards/godot/GuardTests.cs" />`.
+4. `AGENTS.md` starts with the layers it uses, then adds only what is specific to the project; `CLAUDE.md` holds
+   `@AGENTS.md`:
+   ```markdown
+   @standards/general/AGENTS.md
+   @standards/csharp/AGENTS.md
+   @standards/godot/AGENTS.md
+   ```
+5. `global.json` pins the .NET SDK; `standards.json` holds the project's settings:
    ```json
    { "ignore": ["ocean", "terrain"], "rootAllow": ["shaders", "i18n"], "tours": ["--tour", "--wtour"] }
    ```
-   `ignore`: vendored code the guards and analyzers skip. `rootAllow`: extra root entries. `tours`: dev-flag runs that
-   `-Strict` executes with `--fresh --slot 7`.
-5. `AGENTS.md` starting with `@standards/AGENTS.md`, `CLAUDE.md` containing `@AGENTS.md`.
+   `ignore`: vendored code the analyzers skip. `rootAllow`: extra root entries. `tours`: dev-flag runs `-Strict` makes.
+6. Add the project to `projects.json`.
+
+## Deviations and the baseline
+
+A project's `.editorconfig` is generated: the csharp layer, the godot layer, sections for vendored folders, then the
+project's own block below the `# ==== project` marker, which `install.ps1` keeps. That block holds:
+
+- **Overrides**, each with its reason on the line (`dotnet_diagnostic.ARCH004.severity = none  # generated tables`).
+- **The baseline**: one section per file that broke a rule when the rule arrived, with those rules lowered to
+  `suggestion`. It only shrinks; `check.ps1 -Strict` fails if it grows, except in the commit that re-vendors new rules.
+
+`tools/check.ps1` prints a short deviation report on every run. For the whole picture across projects, run here:
+
+```powershell
+tools/survey.ps1 -Out .scratch/survey.md
+```
+
+It lists each project's pin and how far behind it is, local edits to its vendored copy, overrides with their reasons,
+baseline size per rule, suppressions, analyzer settings in csproj files and the project's own `AGENTS.md` rules, then
+the overrides several projects share (candidates for the standard) and the rules most baselined (candidates to
+rethink).
 
 ## Changing the standard
 
-Edit here, commit, then in each project `./vendor.ps1 standards; ./standards/install.ps1; tools/check.ps1`. A rule
-change that a project can't meet yet lands with the fixes for that project, not with a weakened guard.
+Edit here and commit (after an analyzer change, rebuild `analyzers/dist`, see its README). Then in each project:
+`./vendor.ps1 standards -Ref main; ./standards/tools/install.ps1; tools/check.ps1`. A new rule lands with
+`install.ps1 -Baseline` in the same commit, so existing code is frozen rather than the rule weakened.
