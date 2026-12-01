@@ -39,8 +39,11 @@ foreach ($n in $names) {
 
     $dest = Join-Path $root $p.dest
     if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
-    Move-Item (Join-Path $unpacked $p.path) $dest
-    Remove-Item $unpacked -Recurse -Force
+    if ($p.path -eq '.') { Move-Item $unpacked $dest }      # the whole repo
+    else {
+        Move-Item (Join-Path $unpacked $p.path) $dest
+        Remove-Item $unpacked -Recurse -Force
+    }
     "$($p.repo)`n$commit`n$($p.path)`nCopied from the source repo; edit it there, not this copy.`n" |
         Set-Content (Join-Path $dest 'VENDOR.txt') -Encoding ascii -NoNewline
 
