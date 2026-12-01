@@ -39,6 +39,10 @@ change, never a `// WHY:` excusing the shortcut. A `#pragma` keeps its reason as
   and assignments, unreachable code and needless casts are warnings (`csharp/csharp.editorconfig`, with the reasons
   for every rule turned off). Culture rules CA1305/CA1310 stay on: a "ro" locale must not change how numbers parse or
   save.
+- **[checked]** Modern syntax as warnings: `new()`, collection expressions `[1, 2]` / `[]`, switch expressions,
+  patterns (`is not`, `is > 0 and < 10`, `is T t`), `^1` and ranges, `??` / `??=` / `?.` / `?? throw`, `using var`,
+  auto-properties, primary constructors in `Core/`. You don't need to know them: `check.ps1` on a branch rewrites old
+  forms (`dotnet format style`), `-Strict` blocks what's left. `.ToList()` chains stay (IDE0305 off).
 - **No whitespace formatter.** CSharpier grew the code 30% and `dotnet format whitespace` churned brace styles. Follow
   the style of the file you are in, one statement per line, no gratuitous line breaks.
 
