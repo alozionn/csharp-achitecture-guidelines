@@ -12,6 +12,7 @@ $here = Split-Path $PSScriptRoot -Parent
 $marker = '# ==== project:'
 $baselineMarker = '# ---- baseline:'
 
+$Project = @($Project | ForEach-Object { $_ -split ',' } | Where-Object { $_ })   # powershell -File passes "a,b"
 if (-not $Project) {
     if (Test-Path "$here/VENDOR.txt") { $Project = @(Split-Path $here -Parent) }
     else { $Project = @((Get-Content "$here/projects.json" -Raw | ConvertFrom-Json).projects) }
@@ -45,7 +46,9 @@ function Get-Settings([string]$block) {
 function Get-Deviation([string]$root) {
     $root = (Resolve-Path $root).Path.TrimEnd('\', '/')
     $std = Join-Path $root 'standards'
-    $d = [ordered]@{ Name = Split-Path $root -Leaf; Root = $root; Pin = ''; Behind = @(); Edited = @(); Overrides = @()
+    $proj = Get-ChildItem $root -Filter *.csproj | Select-Object -First 1
+    $name = if ($proj) { $proj.BaseName } else { Split-Path $root -Leaf }
+    $d = [ordered]@{ Name = $name; Root = $root; Pin = ''; Behind = @(); Edited = @(); Overrides = @()
         Unexplained = @(); Baseline = @(); BaselineGrew = 0; Suppressions = @(); Csproj = @(); Rules = @(); Ignore = @() }
 
     # ---- pin, how far behind the source, local edits to the vendored copy
@@ -162,7 +165,7 @@ if ($all.Count -gt 1) {
     $md.Add('- **The same override in several projects (candidate for the standard):**')
     if (-not $shared) { $md.Add('  - none') }
     foreach ($g in $shared) { $md.Add('  - ' + $q + $g.Name + $q + ' in ' + (Or-None ($g.Group.P | Select-Object -Unique))) }
-    $md.Add('- **Rules under pressure (share of baselined files, per project):**')
+    $md.Add('- **Rules under pressure (baselined files per rule, per project):**')
     $rules = $all | ForEach-Object { $_.Baseline } | Group-Object Key | Sort-Object Count -Descending
     foreach ($r in $rules) {
         $per = $all | ForEach-Object { $n = @($_.Baseline | Where-Object Key -eq $r.Name).Count; "$($_.Name) $n" }
