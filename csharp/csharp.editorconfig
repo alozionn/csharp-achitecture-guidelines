@@ -85,7 +85,9 @@ dotnet_diagnostic.CA1001.severity = none       # Godot nodes are IDisposable; th
 # Kept on purpose: CA1305/CA1310 (culture: a "ro" locale must not change how numbers parse or save).
 
 # Code-shape rules (analyzers/ArchRules.Analyzers). Defaults live in the analyzer; listed here so they are visible.
-arch.min_body_lines = 5
+arch.min_body_lines = 3
+arch.max_lambda_lines = 4
+arch.inline_single_caller_lines = 5
 arch.max_body_lines = 250
 arch.max_functions_per_file = 10
 arch.max_line_length = 120

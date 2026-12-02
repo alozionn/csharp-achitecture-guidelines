@@ -56,7 +56,7 @@ public sealed class FunctionRulesAnalyzer : DiagnosticAnalyzer
             );
         }
 
-        if (info.BodyLines < config.MinBodyLines && !IsExemptFromMinimum(context, config))
+        if (info.HasBlockBody && info.BodyLines < config.MinBodyLines && !IsExemptFromMinimum(context, config))
         {
             context.ReportDiagnostic(
                 Diagnostic.Create(
@@ -126,13 +126,13 @@ public sealed class FunctionRulesAnalyzer : DiagnosticAnalyzer
         );
     }
 
-    /// <summary>A lambda as long as the shortest allowed named function should be a named function.</summary>
+    /// <summary>A lambda longer than max_lambda_lines should be a named function.</summary>
     private static void AnalyzeLambda(SyntaxNodeAnalysisContext context)
     {
         var lambda = (AnonymousFunctionExpressionSyntax)context.Node;
         var config = ArchConfig.Read(context.Options, lambda.SyntaxTree);
         var lines = LineCounter.BodyLines(lambda.Body);
-        if (lines < config.MinBodyLines)
+        if (lines <= config.MaxLambdaLines)
         {
             return;
         }
@@ -142,7 +142,7 @@ public sealed class FunctionRulesAnalyzer : DiagnosticAnalyzer
                 Descriptors.LambdaTooLong,
                 lambda.GetFirstToken().GetLocation(),
                 lines,
-                config.MinBodyLines - 1
+                config.MaxLambdaLines
             )
         );
     }

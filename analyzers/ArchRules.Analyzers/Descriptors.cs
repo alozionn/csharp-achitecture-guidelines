@@ -9,7 +9,7 @@ internal static class Descriptors
     public static readonly DiagnosticDescriptor BodyTooShort = new(
         "ARCH001",
         "Named function body too short",
-        "'{0}' has {1} body line(s), minimum is {2}; inline it or use a lambda",
+        "'{0}' has a block body of {1} line(s), minimum is {2}; write it as '=>' or inline it",
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
@@ -157,5 +157,34 @@ internal static class Descriptors
         Category,
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
+    );
+
+    public static readonly DiagnosticDescriptor Forwarding = new(
+        "ARCH018",
+        "Forwarding function",
+        "'{0}' only calls '{1}': call it directly",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    public static readonly DiagnosticDescriptor SingleCaller = new(
+        "ARCH019",
+        "Short helper with one caller",
+        "'{0}' is called only from '{1}': inline it",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        customTags: WellKnownDiagnosticTags.CompilationEnd
+    );
+
+    public static readonly DiagnosticDescriptor SingleImplementation = new(
+        "ARCH020",
+        "Interface with one implementation",
+        "'{0}' has one implementation, '{1}': use that type directly (a test seam gets a reasoned override)",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        customTags: WellKnownDiagnosticTags.CompilationEnd
     );
 }

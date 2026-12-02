@@ -10,7 +10,7 @@ thresholds are `arch.*` keys in `.editorconfig`). Warnings are fine on a branch,
 
 | Rule | Limit |
 |---|---|
-| ARCH001 | a named function's body has at least 5 lines (else inline it or use a lambda; overrides, interface members and constructors exempt) |
+| ARCH001 | a `{ }` body has at least 3 code lines (else write it as `=>` or inline it; overrides, interface members and constructors exempt) |
 | ARCH009 | a lambda has at most 4 lines (else name it) |
 | ARCH003 | a function body has at most 250 lines |
 | ARCH012 | at most 5 parameters (else pass a record; overrides and interface members exempt) |
@@ -25,6 +25,9 @@ thresholds are `arch.*` keys in `.editorconfig`). Warnings are fine on a branch,
 | ARCH015 | no `#if false` / `#elif true`: delete dead code instead of switching it off |
 | ARCH016 | no empty `catch`; a catch-all (`Exception`, bare `catch`) rethrows or uses the exception, or has a `when` filter |
 | ARCH017 | no null-forgiving `!` |
+| ARCH018 | no forwarding: a function that only calls our own code with its parameters, fields or constants goes; call the target |
+| ARCH019 | a private helper under 5 lines with one caller is inlined there |
+| ARCH020 | no interface with one implementation; a test seam gets a reasoned per-file override in `.editorconfig` |
 
 Tests (`tests/**`) skip ARCH001 and ARCH009 and may hold 60 functions per file: many short named cases are the point.
 

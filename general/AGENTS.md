@@ -39,8 +39,9 @@ Every function, file and folder is a name to learn and a place to jump to. Fewer
 reading. The C# analyzer holds the numbers (`csharp/AGENTS.md`); the intent is the same in any language:
 
 - **No pass-through code:** no function that only forwards a call, no interface with one implementation (unless the
-  tests need the seam), no wrapper around a library. Call the thing directly. Tiny named functions are inlined;
-  a function is long enough to be worth its name.
+  tests need the seam), no wrapper around a library. Call the thing directly. If an operation has to be done, do it
+  there and move on: one-liners are fine as `=>`, a helper with one caller is inlined (**[checked]** in C#:
+  ARCH001, ARCH018-020). A block-bodied function is long enough to be worth its name.
 - **No role names:** no `*Manager`, `*Service`, `*Helper`, `*Util`, `*Facade`, `*Wrapper`, `*Controller`,
   `*Provider`. If a name needs one, the code has no clear owner.
 - **Few parameters, few locals:** a long parameter list wants a record; a function juggling many locals is two

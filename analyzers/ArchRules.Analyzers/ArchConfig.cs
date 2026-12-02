@@ -12,7 +12,9 @@ internal sealed class ArchConfig
 {
     private static readonly ImmutableDictionary<string, int> IntDefaults = new Dictionary<string, int>
     {
-        ["arch.min_body_lines"] = 5,
+        ["arch.min_body_lines"] = 3,
+        ["arch.max_lambda_lines"] = 4,
+        ["arch.inline_single_caller_lines"] = 5,
         ["arch.max_body_lines"] = 250,
         ["arch.max_functions_per_file"] = 10,
         ["arch.max_line_length"] = 120,
@@ -24,6 +26,8 @@ internal sealed class ArchConfig
     }.ToImmutableDictionary();
 
     public int MinBodyLines { get; private set; }
+    public int MaxLambdaLines { get; private set; }
+    public int InlineSingleCallerLines { get; private set; }
     public int MaxBodyLines { get; private set; }
     public int MaxFunctionsPerFile { get; private set; }
     public int MaxLineLength { get; private set; }
@@ -61,6 +65,8 @@ internal sealed class ArchConfig
         return new ArchConfig
         {
             MinBodyLines = ints["arch.min_body_lines"],
+            MaxLambdaLines = ints["arch.max_lambda_lines"],
+            InlineSingleCallerLines = ints["arch.inline_single_caller_lines"],
             MaxBodyLines = ints["arch.max_body_lines"],
             MaxFunctionsPerFile = ints["arch.max_functions_per_file"],
             MaxLineLength = ints["arch.max_line_length"],
