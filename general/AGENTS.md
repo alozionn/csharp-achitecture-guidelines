@@ -71,7 +71,8 @@ Anything an agent can reproduce, it can assert. Anything it can see, it can chec
   enemy's turn) is one command type with a stable key: its type name in snake_case, or `[Analytics("key")]` to keep
   the old key through a rename; noise opts out visibly with `[Analytics(Skip = true)]`. **[checked]** A guard test
   compares the keys with the committed `src/shared/Analytics/keys.txt` and fails on a key that is new, missing or
-  gone, and on a command or event field that can't be logged (strings, numbers, bools, enums and lists of those).
+  gone, and on a command or event field that can't be logged (strings, numbers, bools, enums, and records and lists of
+  those).
   One sink in `shared/Analytics` writes commands, their results and events as JSONL; it is off unless a dev flag or a
   player setting turns it on, and nothing leaves the machine until that is decided. With the seed, the command log
   replays a run: that is the bug report.
