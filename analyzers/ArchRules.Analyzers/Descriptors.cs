@@ -6,19 +6,10 @@ internal static class Descriptors
 {
     private const string Category = "Architecture";
 
-    public static readonly DiagnosticDescriptor BodyTooShort = new(
-        "ARCH001",
-        "Named function body too short",
-        "'{0}' has a block body of {1} line(s), minimum is {2}; write it as '=>' or inline it",
-        Category,
-        DiagnosticSeverity.Warning,
-        isEnabledByDefault: true
-    );
-
     public static readonly DiagnosticDescriptor TooManyFunctions = new(
         "ARCH002",
         "Too many functions in file",
-        "File declares {0} functions that do work (a {{ }} body or a long '=>'), maximum is {1}",
+        "File declares {0} functions, maximum is {1}; split it along a sub-feature",
         Category,
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
@@ -114,15 +105,6 @@ internal static class Descriptors
         isEnabledByDefault: true
     );
 
-    public static readonly DiagnosticDescriptor TooManyVariables = new(
-        "ARCH013",
-        "Too many local variables",
-        "'{0}' declares {1} local variables, maximum is {2}; split it where the data changes hands",
-        Category,
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true
-    );
-
     public static readonly DiagnosticDescriptor UntaggedComment = new(
         "ARCH014",
         "Comment without a WHY/REF tag",
@@ -168,16 +150,6 @@ internal static class Descriptors
         isEnabledByDefault: true
     );
 
-    public static readonly DiagnosticDescriptor SingleCaller = new(
-        "ARCH019",
-        "Short helper with one caller",
-        "'{0}' is called only from '{1}': inline it",
-        Category,
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true,
-        customTags: WellKnownDiagnosticTags.CompilationEnd
-    );
-
     public static readonly DiagnosticDescriptor SingleImplementation = new(
         "ARCH020",
         "Interface with one implementation",
@@ -188,12 +160,13 @@ internal static class Descriptors
         customTags: WellKnownDiagnosticTags.CompilationEnd
     );
 
-    public static readonly DiagnosticDescriptor TooManyExpressions = new(
-        "ARCH021",
-        "Too many one-expression members in file",
-        "File declares {0} one-expression members ('=>'), maximum is {1}",
+    public static readonly DiagnosticDescriptor HopChain = new(
+        "ARCH022",
+        "Chain of pass-through functions",
+        "'{0}' only passes its call on to '{1}', which only passes it on to '{2}': call where the work happens",
         Category,
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true
+        isEnabledByDefault: true,
+        customTags: WellKnownDiagnosticTags.CompilationEnd
     );
 }
