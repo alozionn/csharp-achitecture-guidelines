@@ -13,7 +13,7 @@ dotnet build -c Release -o ../dist; Remove-Item ../dist/*.pdb, ../dist/*.deps.js
 | ID | Rule | Default severity |
 |---|---|---|
 | ARCH001 | A `{ }` block body with fewer than `min_body_lines` (3) code lines; `=>` members are exempt | warning |
-| ARCH002 | More than `max_functions_per_file` (10) functions in a file | error |
+| ARCH002 | More than `max_functions_per_file` (12) functions that do work in a file: a `{ }` body, or a `=>` over `max_expression_lines` (3) code lines | error |
 | ARCH003 | Function body > `max_body_lines` (250) | error |
 | ARCH004 | Line wider than `max_line_length` (120), tabs expanded to `tab_width` | warning |
 | ARCH005 | File > `file_warn_lines` (500) | warning |
@@ -32,6 +32,7 @@ dotnet build -c Release -o ../dist; Remove-Item ../dist/*.pdb, ../dist/*.deps.js
 | ARCH018 | A method or property whose whole body is one call to our own code, passing on only parameters, fields, properties, constants or a `new` object of those (overrides and interface implementations exempt) | error |
 | ARCH019 | A private method or local function under `inline_single_caller_lines` (5) code lines with exactly one call site | error |
 | ARCH020 | An interface with exactly one implementing type in the compilation | error |
+| ARCH021 | More than `max_expressions_per_file` (10) one-expression members (`=>` of up to `max_expression_lines` lines) in a file; auto-properties don't count | error |
 
 ### Definitions
 - **Function**: a named, hand-written body. Methods, local functions, operators, conversions,
@@ -62,7 +63,7 @@ dotnet build -c Release -o ../dist; Remove-Item ../dist/*.pdb, ../dist/*.deps.js
 - **ARCH020** counts own classes, structs and records per interface; a type counts for the interfaces it adds, not
   those its base class brings. Each build sees one compilation, so a test seam (a fake that exists only in the test
   project) is declared with a reasoned per-file override in the project block:
-  `[game/.../IClock.cs]` + `dotnet_diagnostic.ARCH020.severity = none  # test seam: tests use FakeClock`.
+  `[src/.../IClock.cs]` + `dotnet_diagnostic.ARCH020.severity = none  # test seam: tests use FakeClock`.
   ARCH019 and ARCH020 run at compilation end: they show in builds, not live in the editor.
 - **ARCH017** has its own id so a project whose engine API forces `!` can lower it with a reasoned override; with
   nullable disabled (the C# layer's default) `!` does nothing and only hides intent.
@@ -91,7 +92,9 @@ arch.min_body_lines = 3
 arch.max_lambda_lines = 4
 arch.inline_single_caller_lines = 5
 arch.max_body_lines = 250
-arch.max_functions_per_file = 10
+arch.max_functions_per_file = 12
+arch.max_expressions_per_file = 10
+arch.max_expression_lines = 3
 arch.max_line_length = 120
 arch.tab_width = 4
 arch.file_warn_lines = 500

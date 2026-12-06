@@ -29,8 +29,10 @@ reader (human or agent) opens one folder instead of five.
 - **Shared code must be earned:** something moves to `shared/` when a second feature actually needs it.
 - **Pure core, imperative shell:** each feature's rules live in a `Core/` folder with no engine, clock, console or I/O
   (**[checked]** in C#: ARCH011). Time, randomness and output come in and go out through the shell.
-- Tests: one test file per feature, named after it. Notes and decisions: `docs/decisions/<area>.md`. Throwaway output
-  (screenshots, logs, run reports): `.scratch/` (ignored).
+- Tests: one test file per feature, named after it, inside the feature's folder, so deleting the feature deletes
+  its tests. Only tests that span the whole project live in a separate test folder.
+- Notes and decisions: `docs/decisions/<area>.md`. Throwaway output (screenshots, logs, run reports): `.scratch/`
+  (ignored).
 - **[checked]** The repo root stays clean: README, AGENTS/CLAUDE, PLAN/DESIGN/ROADMAP, project and config files.
 
 ## 3. Fewer names, fewer hops

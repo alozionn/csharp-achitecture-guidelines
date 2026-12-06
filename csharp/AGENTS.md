@@ -15,7 +15,8 @@ thresholds are `arch.*` keys in `.editorconfig`). Warnings are fine on a branch,
 | ARCH003 | a function body has at most 250 lines |
 | ARCH012 | at most 5 parameters (else pass a record; overrides and interface members exempt) |
 | ARCH013 | at most 8 local variables |
-| ARCH002 | at most 10 functions per file |
+| ARCH002 | at most 12 functions that do work per file (a `{ }` body, or a `=>` over 3 lines) |
+| ARCH021 | at most 10 one-expression members (`=>`) per file, on their own budget |
 | ARCH004 | lines at most 120 wide |
 | ARCH005 / 006 | files warn above 500 lines, fail above 1200 |
 | ARCH007 / 008 | no `virtual`/`abstract` members of our own; `override` only of Godot, R3 or System members |
@@ -29,7 +30,7 @@ thresholds are `arch.*` keys in `.editorconfig`). Warnings are fine on a branch,
 | ARCH019 | a private helper under 5 lines with one caller is inlined there |
 | ARCH020 | no interface with one implementation; a test seam gets a reasoned per-file override in `.editorconfig` |
 
-Tests (`tests/**`) skip ARCH001 and ARCH009 and may hold 60 functions per file: many short named cases are the point.
+Tests (`tests/**` and any `*Tests.cs`) skip ARCH001 and ARCH009 and may hold 60 functions and 60 one-expression members per file: many short named cases are the point.
 
 Quick hacks the analyzer can't see are a review matter: a magic number standing in for a rule, a frame or timer wait
 that dodges a race, a special case keyed on one id, a `try` around code that shouldn't throw. The fix is the real

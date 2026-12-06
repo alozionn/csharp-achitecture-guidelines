@@ -7,7 +7,10 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace ArchRules.Analyzers;
 
-/// <summary>ARCH001 (min body), ARCH002 (functions per file), ARCH003 (max body).</summary>
+/// <summary>
+/// ARCH001 (min body), ARCH002 (functions that do work per file), ARCH003 (max body),
+/// ARCH021 (one-expression members per file).
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class FunctionRulesAnalyzer : DiagnosticAnalyzer
 {
@@ -15,6 +18,7 @@ public sealed class FunctionRulesAnalyzer : DiagnosticAnalyzer
         ImmutableArray.Create(
             Descriptors.BodyTooShort,
             Descriptors.TooManyFunctions,
+            Descriptors.TooManyExpressions,
             Descriptors.BodyTooLong,
             Descriptors.LambdaTooLong
         );
@@ -108,22 +112,23 @@ public sealed class FunctionRulesAnalyzer : DiagnosticAnalyzer
             .Where(node => FunctionShapes.Kinds.Contains(node.Kind()))
             .Select(FunctionShapes.Describe)
             .OfType<FunctionInfo>()
-            .ToList();
+            .ToLookup(info => info.HasBlockBody || info.BodyLines > config.MaxExpressionLines);
 
-        if (functions.Count <= config.MaxFunctionsPerFile)
+        // WHY: a body that does work can hide flow and is the scarce kind; a short '=>' is bounded by construction,
+        // so it gets its own, separate budget instead of crowding out the real functions.
+        ReportCount(context, Descriptors.TooManyFunctions, functions[true].ToArray(), config.MaxFunctionsPerFile);
+        ReportCount(context, Descriptors.TooManyExpressions, functions[false].ToArray(), config.MaxExpressionsPerFile);
+    }
+
+    private static void ReportCount(
+        SyntaxTreeAnalysisContext context, DiagnosticDescriptor rule, FunctionInfo[] functions, int max)
+    {
+        if (functions.Length <= max)
         {
             return;
         }
 
-        var location = functions[config.MaxFunctionsPerFile].Location;
-        context.ReportDiagnostic(
-            Diagnostic.Create(
-                Descriptors.TooManyFunctions,
-                location,
-                functions.Count,
-                config.MaxFunctionsPerFile
-            )
-        );
+        context.ReportDiagnostic(Diagnostic.Create(rule, functions[max].Location, functions.Length, max));
     }
 
     /// <summary>A lambda longer than max_lambda_lines should be a named function.</summary>

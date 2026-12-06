@@ -16,7 +16,9 @@ internal sealed class ArchConfig
         ["arch.max_lambda_lines"] = 4,
         ["arch.inline_single_caller_lines"] = 5,
         ["arch.max_body_lines"] = 250,
-        ["arch.max_functions_per_file"] = 10,
+        ["arch.max_functions_per_file"] = 12,
+        ["arch.max_expressions_per_file"] = 10,
+        ["arch.max_expression_lines"] = 3,
         ["arch.max_line_length"] = 120,
         ["arch.tab_width"] = 4,
         ["arch.file_warn_lines"] = 500,
@@ -30,6 +32,8 @@ internal sealed class ArchConfig
     public int InlineSingleCallerLines { get; private set; }
     public int MaxBodyLines { get; private set; }
     public int MaxFunctionsPerFile { get; private set; }
+    public int MaxExpressionsPerFile { get; private set; }
+    public int MaxExpressionLines { get; private set; }
     public int MaxLineLength { get; private set; }
     public int TabWidth { get; private set; }
     public int FileWarnLines { get; private set; }
@@ -69,6 +73,8 @@ internal sealed class ArchConfig
             InlineSingleCallerLines = ints["arch.inline_single_caller_lines"],
             MaxBodyLines = ints["arch.max_body_lines"],
             MaxFunctionsPerFile = ints["arch.max_functions_per_file"],
+            MaxExpressionsPerFile = ints["arch.max_expressions_per_file"],
+            MaxExpressionLines = ints["arch.max_expression_lines"],
             MaxLineLength = ints["arch.max_line_length"],
             TabWidth = ints["arch.tab_width"],
             FileWarnLines = ints["arch.file_warn_lines"],

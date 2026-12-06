@@ -18,7 +18,7 @@ internal static class Descriptors
     public static readonly DiagnosticDescriptor TooManyFunctions = new(
         "ARCH002",
         "Too many functions in file",
-        "File declares {0} functions, maximum is {1}",
+        "File declares {0} functions that do work (a {{ }} body or a long '=>'), maximum is {1}",
         Category,
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
@@ -186,5 +186,14 @@ internal static class Descriptors
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         customTags: WellKnownDiagnosticTags.CompilationEnd
+    );
+
+    public static readonly DiagnosticDescriptor TooManyExpressions = new(
+        "ARCH021",
+        "Too many one-expression members in file",
+        "File declares {0} one-expression members ('=>'), maximum is {1}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
     );
 }
