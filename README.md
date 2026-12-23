@@ -72,5 +72,6 @@ tools/rollout.ps1 -Branch chore/standard-x -Push         # last: push main where
 
 A project that fails keeps its changes uncommitted on the branch: fix it there and run the first line again with
 `-Continue`, which commits those changes too. A failed merge is undone, and the project goes back to the branch. A new
-rule lands with `-Baseline` in the same commit, so existing code is frozen rather than the rule weakened. Push the
+rule lands with `-Baseline` in the same commit, so existing code is frozen rather than the rule weakened. It freezes
+only rules the project's `main` did not have yet: a new finding of an older rule is listed and fails the check. Push the
 standard itself before `-Push`: projects fetch it from GitHub.

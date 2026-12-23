@@ -1,6 +1,7 @@
 # Shared standard (D:/Programming/GameDev/architecture). Run from the project root after (re-)vendoring:
 #   ./standards/tools/install.ps1              .editorconfig from the layers, tools/check.ps1, .gitignore, git hooks
-#   ./standards/tools/install.ps1 -Baseline    also freeze today's ARCH findings, file by file (README: "Baseline")
+#   ./standards/tools/install.ps1 -Baseline    also freeze today's findings of rules that are new to this project, file by
+#                                              file; a new finding of an older rule is not frozen, so the check fails on it
 # Safe to re-run: the project's own block at the end of .editorconfig is kept.
 param([switch]$Baseline)
 $ErrorActionPreference = 'Stop'
@@ -42,18 +43,60 @@ function Write-EditorConfig([string]$frozenBlock) {
 
 # ---- baseline: build without it, collect ARCH findings per file, write one section per file
 if ($Baseline) {
-    Write-EditorConfig ''
+    # the rules main already had: their findings stay frozen only where they were frozen before
+    function Read-Main([string]$path) {
+        $blob = git rev-parse --verify --quiet "main:$path"
+        if ($blob) { git cat-file blob $blob }
+    }
+    $mainConfig = @(Read-Main .editorconfig)
+    $installed = $mainConfig -contains $marker
+    $before = if ($installed) { Read-Main standards/analyzers/ArchRules.Analyzers/Descriptors.cs }
+    $known = @($before | Select-String '"(ARCH\d+)"' | ForEach-Object { $_.Matches[0].Groups[1].Value })
+    $wasFrozen = @{}
+    $section = ''
+    foreach ($line in $mainConfig + ($frozen -split "`r?`n")) {     # main's too: an earlier run here may have dropped some
+        if ($line -match '^\[(.+)\]') { $section = $Matches[1] }
+        elseif ($line -match 'dotnet_diagnostic\.(ARCH\d+)') { $wasFrozen["$section $($Matches[1])"] = $true }
+    }
+    # a file moved since main keeps what was frozen under its old path
+    $moves = if ($installed) { git -c core.quotepath=off diff --name-status --find-renames --diff-filter=R main }
+    foreach ($move in $moves) {
+        $from, $to = ($move -split "`t")[1, 2]
+        foreach ($pair in @($wasFrozen.Keys | Where-Object { $_.StartsWith("$from ") })) {
+            $wasFrozen["$to $($pair.Substring($from.Length + 1))"] = $true
+        }
+    }
+    $refused = [System.Collections.Generic.SortedSet[string]]::new()
     $projects = @(Get-ChildItem *.csproj) + @(Get-ChildItem tests, tools -Recurse -Filter *.csproj -ErrorAction SilentlyContinue |
         Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' })
     $found = @{}
-    foreach ($p in $projects) {
-        $out = dotnet build $p.FullName -nologo -v q --no-incremental -p:StandardsStrict=false 2>&1
+    $builds = @()
+    try {
+        Write-EditorConfig ''
+        $ErrorActionPreference = 'Continue'     # a line on dotnet's stderr is not an exception
+        foreach ($p in $projects) {
+            $out = dotnet build $p.FullName -nologo -v q --no-incremental -p:StandardsStrict=false 2>&1
+            # code that doesn't compile hides analyzer findings, so its baseline would be wrong
+            $broken = @($out | Select-String 'error (?!ARCH)[A-Z]+\d+' | Select-Object -First 1)
+            if ($broken -or ($LASTEXITCODE -and -not ($out | Select-String 'error ARCH'))) {
+                throw "baseline unchanged, $($p.Name) does not build: $(if ($broken) { $broken } else { $out | Select-Object -First 1 })"
+            }
+            $builds += , $out
+        }
+    }
+    finally {
+        $ErrorActionPreference = 'Stop'
+        Write-EditorConfig $frozen
+    }
+    foreach ($out in $builds) {
         foreach ($m in ($out | Select-String '^\s*(.+?\.cs)\(\d+,\d+\): (?:warning|error) (ARCH\d+)')) {
             $file = [IO.Path]::GetFullPath($m.Matches[0].Groups[1].Value)
             if (-not $file.StartsWith($root, 'OrdinalIgnoreCase')) { continue }
             $rel = $file.Substring($root.Length + 1).Replace('\', '/')
+            $rule = $m.Matches[0].Groups[2].Value
+            if ($known -contains $rule -and -not $wasFrozen["$rel $rule"]) { [void]$refused.Add("$rel $rule"); continue }
             if (-not $found[$rel]) { $found[$rel] = [System.Collections.Generic.SortedSet[string]]::new() }
-            [void]$found[$rel].Add($m.Matches[0].Groups[2].Value)
+            [void]$found[$rel].Add($rule)
         }
     }
     $frozen = ($found.Keys | Sort-Object | ForEach-Object {
@@ -61,6 +104,8 @@ if ($Baseline) {
     }) -join "`n"
     $pairs = ($found.Values | ForEach-Object { $_.Count } | Measure-Object -Sum).Sum
     Write-Host "baseline: $($found.Count) files, $pairs file-rule pairs"
+    foreach ($r in $refused) { Write-Host "baseline: not frozen, the rule is not new: $r" }
+    if ($refused.Count) { Write-Host "baseline: fix these; for a file you only moved, git add the move and run this again" }
 }
 Write-EditorConfig $frozen
 
