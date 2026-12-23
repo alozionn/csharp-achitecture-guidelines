@@ -44,8 +44,12 @@ function Write-EditorConfig([string]$frozenBlock) {
 # ---- baseline: build without it, collect ARCH findings per file, write one section per file
 if ($Baseline) {
     # the rules main already had: their findings stay frozen only where they were frozen before
-    $descriptors = git rev-parse --verify --quiet main:standards/analyzers/ArchRules.Analyzers/Descriptors.cs
-    $before = if ($descriptors) { git cat-file blob $descriptors }
+    function Read-Main([string]$path) {
+        $blob = git rev-parse --verify --quiet "main:$path"
+        if ($blob) { git cat-file blob $blob }
+    }
+    $installed = @(Read-Main .editorconfig) -contains $marker
+    $before = if ($installed) { Read-Main standards/analyzers/ArchRules.Analyzers/Descriptors.cs }
     $known = @($before | Select-String '"(ARCH\d+)"' | ForEach-Object { $_.Matches[0].Groups[1].Value })
     $wasFrozen = @{}
     $section = ''
@@ -53,13 +57,37 @@ if ($Baseline) {
         if ($line -match '^\[(.+)\]') { $section = $Matches[1] }
         elseif ($line -match 'dotnet_diagnostic\.(ARCH\d+)') { $wasFrozen["$section $($Matches[1])"] = $true }
     }
+    # a file moved since main keeps what was frozen under its old path
+    $moves = if ($installed) { git -c core.quotepath=off diff --name-status --find-renames --diff-filter=R main }
+    foreach ($move in $moves) {
+        $from, $to = ($move -split "`t")[1, 2]
+        foreach ($pair in @($wasFrozen.Keys | Where-Object { $_.StartsWith("$from ") })) {
+            $wasFrozen["$to $($pair.Substring($from.Length + 1))"] = $true
+        }
+    }
     $refused = [System.Collections.Generic.SortedSet[string]]::new()
-    Write-EditorConfig ''
     $projects = @(Get-ChildItem *.csproj) + @(Get-ChildItem tests, tools -Recurse -Filter *.csproj -ErrorAction SilentlyContinue |
         Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' })
     $found = @{}
-    foreach ($p in $projects) {
-        $out = dotnet build $p.FullName -nologo -v q --no-incremental -p:StandardsStrict=false 2>&1
+    $builds = @()
+    try {
+        Write-EditorConfig ''
+        $ErrorActionPreference = 'Continue'     # a line on dotnet's stderr is not an exception
+        foreach ($p in $projects) {
+            $out = dotnet build $p.FullName -nologo -v q --no-incremental -p:StandardsStrict=false 2>&1
+            # code that doesn't compile hides analyzer findings, so its baseline would be wrong
+            $broken = @($out | Select-String 'error (?!ARCH)[A-Z]+\d+' | Select-Object -First 1)
+            if ($broken -or ($LASTEXITCODE -and -not ($out | Select-String 'error ARCH'))) {
+                throw "baseline unchanged, $($p.Name) does not build: $(if ($broken) { $broken } else { $out | Select-Object -First 1 })"
+            }
+            $builds += , $out
+        }
+    }
+    finally {
+        $ErrorActionPreference = 'Stop'
+        Write-EditorConfig $frozen
+    }
+    foreach ($out in $builds) {
         foreach ($m in ($out | Select-String '^\s*(.+?\.cs)\(\d+,\d+\): (?:warning|error) (ARCH\d+)')) {
             $file = [IO.Path]::GetFullPath($m.Matches[0].Groups[1].Value)
             if (-not $file.StartsWith($root, 'OrdinalIgnoreCase')) { continue }
