@@ -48,12 +48,13 @@ if ($Baseline) {
         $blob = git rev-parse --verify --quiet "main:$path"
         if ($blob) { git cat-file blob $blob }
     }
-    $installed = @(Read-Main .editorconfig) -contains $marker
+    $mainConfig = @(Read-Main .editorconfig)
+    $installed = $mainConfig -contains $marker
     $before = if ($installed) { Read-Main standards/analyzers/ArchRules.Analyzers/Descriptors.cs }
     $known = @($before | Select-String '"(ARCH\d+)"' | ForEach-Object { $_.Matches[0].Groups[1].Value })
     $wasFrozen = @{}
     $section = ''
-    foreach ($line in $frozen -split "`r?`n") {
+    foreach ($line in $mainConfig + ($frozen -split "`r?`n")) {     # main's too: an earlier run here may have dropped some
         if ($line -match '^\[(.+)\]') { $section = $Matches[1] }
         elseif ($line -match 'dotnet_diagnostic\.(ARCH\d+)') { $wasFrozen["$section $($Matches[1])"] = $true }
     }
@@ -104,6 +105,7 @@ if ($Baseline) {
     $pairs = ($found.Values | ForEach-Object { $_.Count } | Measure-Object -Sum).Sum
     Write-Host "baseline: $($found.Count) files, $pairs file-rule pairs"
     foreach ($r in $refused) { Write-Host "baseline: not frozen, the rule is not new: $r" }
+    if ($refused.Count) { Write-Host "baseline: fix these; for a file you only moved, git add the move and run this again" }
 }
 Write-EditorConfig $frozen
 
