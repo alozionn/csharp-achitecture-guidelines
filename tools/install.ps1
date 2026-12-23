@@ -1,6 +1,7 @@
 # Shared standard (D:/Programming/GameDev/architecture). Run from the project root after (re-)vendoring:
 #   ./standards/tools/install.ps1              .editorconfig from the layers, tools/check.ps1, .gitignore, git hooks
-#   ./standards/tools/install.ps1 -Baseline    also freeze today's ARCH findings, file by file (README: "Baseline")
+#   ./standards/tools/install.ps1 -Baseline    also freeze today's findings of rules that are new to this project, file by
+#                                              file; a new finding of an older rule is not frozen, so the check fails on it
 # Safe to re-run: the project's own block at the end of .editorconfig is kept.
 param([switch]$Baseline)
 $ErrorActionPreference = 'Stop'
@@ -42,6 +43,17 @@ function Write-EditorConfig([string]$frozenBlock) {
 
 # ---- baseline: build without it, collect ARCH findings per file, write one section per file
 if ($Baseline) {
+    # the rules main already had: their findings stay frozen only where they were frozen before
+    $descriptors = git rev-parse --verify --quiet main:standards/analyzers/ArchRules.Analyzers/Descriptors.cs
+    $before = if ($descriptors) { git cat-file blob $descriptors }
+    $known = @($before | Select-String '"(ARCH\d+)"' | ForEach-Object { $_.Matches[0].Groups[1].Value })
+    $wasFrozen = @{}
+    $section = ''
+    foreach ($line in $frozen -split "`r?`n") {
+        if ($line -match '^\[(.+)\]') { $section = $Matches[1] }
+        elseif ($line -match 'dotnet_diagnostic\.(ARCH\d+)') { $wasFrozen["$section $($Matches[1])"] = $true }
+    }
+    $refused = [System.Collections.Generic.SortedSet[string]]::new()
     Write-EditorConfig ''
     $projects = @(Get-ChildItem *.csproj) + @(Get-ChildItem tests, tools -Recurse -Filter *.csproj -ErrorAction SilentlyContinue |
         Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' })
@@ -52,8 +64,10 @@ if ($Baseline) {
             $file = [IO.Path]::GetFullPath($m.Matches[0].Groups[1].Value)
             if (-not $file.StartsWith($root, 'OrdinalIgnoreCase')) { continue }
             $rel = $file.Substring($root.Length + 1).Replace('\', '/')
+            $rule = $m.Matches[0].Groups[2].Value
+            if ($known -contains $rule -and -not $wasFrozen["$rel $rule"]) { [void]$refused.Add("$rel $rule"); continue }
             if (-not $found[$rel]) { $found[$rel] = [System.Collections.Generic.SortedSet[string]]::new() }
-            [void]$found[$rel].Add($m.Matches[0].Groups[2].Value)
+            [void]$found[$rel].Add($rule)
         }
     }
     $frozen = ($found.Keys | Sort-Object | ForEach-Object {
@@ -61,6 +75,7 @@ if ($Baseline) {
     }) -join "`n"
     $pairs = ($found.Values | ForEach-Object { $_.Count } | Measure-Object -Sum).Sum
     Write-Host "baseline: $($found.Count) files, $pairs file-rule pairs"
+    foreach ($r in $refused) { Write-Host "baseline: not frozen, the rule is not new: $r" }
 }
 Write-EditorConfig $frozen
 
